@@ -46,6 +46,7 @@
 - **Tech stack**: Next.js + TypeScript + Tailwind (фронт), Python + FastAPI + SQLite (бэк), Google Gemini API (AI) — решение пользователя
 - **Deployment**: Локальный запуск, без облачного деплоя
 - **Single user**: Без авторизации, один пользователь
+- **Python venv**: Бэкенд должен работать в виртуальном окружении (venv). Все pip-зависимости устанавливаются в venv, не глобально
 
 ## Key Decisions
 
