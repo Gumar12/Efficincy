@@ -1,6 +1,7 @@
 "use client";
 
-import { Pencil, Trash2 } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { Pencil, Trash2, Star } from "lucide-react";
 import { toast } from "sonner";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -29,7 +30,10 @@ function formatRelativeDate(dateStr: string | null): string | null {
 }
 
 export function ProjectCard({ project, onEdit, onRefresh }: ProjectCardProps) {
-  const handleSelectToday = async () => {
+  const router = useRouter();
+
+  const handleSelectToday = async (e: React.MouseEvent) => {
+    e.stopPropagation();
     try {
       await api.projects.selectToday(project.id);
       onRefresh();
@@ -53,6 +57,10 @@ export function ProjectCard({ project, onEdit, onRefresh }: ProjectCardProps) {
     }
   };
 
+  const handleCardClick = () => {
+    router.push(`/notes?project=${project.id}`);
+  };
+
   const relativeDate = formatRelativeDate(project.last_note_at);
 
   return (
@@ -63,7 +71,7 @@ export function ProjectCard({ project, onEdit, onRefresh }: ProjectCardProps) {
           ? "ring-2 ring-blue-500 shadow-sm"
           : "opacity-75 hover:opacity-100"
       )}
-      onClick={handleSelectToday}
+      onClick={handleCardClick}
     >
       {/* Color stripe */}
       {project.color && (
@@ -75,10 +83,29 @@ export function ProjectCard({ project, onEdit, onRefresh }: ProjectCardProps) {
 
       <CardHeader className="pb-2 pt-4">
         <div className="flex items-start justify-between">
-          <h3 className="text-base font-semibold leading-tight pr-16">
+          <h3 className="text-base font-semibold leading-tight pr-24">
             {project.name}
           </h3>
           <div className="absolute right-3 top-3 flex gap-1">
+            <Button
+              variant="ghost"
+              size="icon"
+              className={cn(
+                "h-7 w-7",
+                project.is_selected_today
+                  ? "text-blue-500 hover:text-blue-600"
+                  : "text-muted-foreground hover:text-blue-500"
+              )}
+              onClick={handleSelectToday}
+              title={project.is_selected_today ? "Убрать из сегодня" : "Выбрать на сегодня"}
+            >
+              <Star
+                className={cn(
+                  "h-3.5 w-3.5",
+                  project.is_selected_today && "fill-current"
+                )}
+              />
+            </Button>
             <Button
               variant="ghost"
               size="icon"
@@ -112,7 +139,13 @@ export function ProjectCard({ project, onEdit, onRefresh }: ProjectCardProps) {
           </p>
         )}
         <div className="flex items-center gap-3 text-xs text-muted-foreground">
-          <span>
+          <span
+            className="hover:text-foreground hover:underline cursor-pointer"
+            onClick={(e) => {
+              e.stopPropagation();
+              router.push(`/notes?project=${project.id}`);
+            }}
+          >
             {project.notes_count}{" "}
             {project.notes_count === 1
               ? "заметка"
